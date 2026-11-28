@@ -70,7 +70,7 @@ jobs:
 
 | `scan` | Runs |
 | --- | --- |
-| `flash` (default) | Only the change since `base`, with fewer techniques on a flash model. Cheap and fast. |
+| `flash` (default) | Only the change since `base`, on a flash model. Cheap and fast. A bigger `budget` adds more passes. |
 | `max` | Only the change since `base`, with every technique on flagship models. |
 | any preset ref | That preset, for example `builtin:Max` for the whole repository, or a custom one. |
 
