@@ -261,10 +261,9 @@ needs `node` and `jq`, which every GitHub-hosted runner has.
 
 ## Releasing
 
-Releases are GitHub releases with a semver tag (`v1.2.3`). Publishing one
-re-points the major tag (`v1`) at it, so workflows pinned to `@v1` follow. Tick
-"Publish this Action to the GitHub Marketplace" on the release form to update
-the Marketplace listing.
+Development and changes targeting unreleased `staging.zkao.io` or `@zksecurity/zkao-cli@next` behavior land on `staging`, matching `zkao` and `zkao-sdk`. `main` tracks production and is fast-forwarded from `staging` once production ships the matching API.
+
+Releases are GitHub releases with a semver tag (`v1.2.3`) cut from `main`. Publishing one re-points the major tag (`v1`) at it, so workflows pinned to `@v1` follow. Tick "Publish this Action to the GitHub Marketplace" on the release form to update the Marketplace listing.
 
 ## License
 
