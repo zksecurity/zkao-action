@@ -158,7 +158,13 @@ Updating a dependency you already have is not a new dependency.
 
 Sometimes zkao cannot tell what changed, for example when a lockfile is broken.
 With `fail-on` set to `direct` or `any` that fails the job, so breaking a file
-is not a way around the check. Set `on-unknown: warn` to let it pass.
+is not a way around the check. The same goes for a pull request that changes a
+file zkao knows brings in dependencies but does not read, such as a Dockerfile.
+Set `on-unknown: warn` to let these pass.
+
+zkao only knows the files the repository already has. A pull request that adds
+the first manifest of a new kind, or a new Dockerfile, is not flagged, so keep
+reviewing those by hand.
 
 zkao does not decide who may approve a dependency. Use the outputs
 (`outcome`, `new-direct`, `new-transitive`, `new-vendored`, `dependencies`,

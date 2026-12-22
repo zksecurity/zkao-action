@@ -130,8 +130,12 @@ outcome="$(field '.result.outcome')"
 if [ "${outcome}" != changed ] && [ "${outcome}" != unchanged ]; then
   unknown "${body}"
 fi
+# Files that also bring in dependencies changed, or zkao cannot rule it out.
+doubt="$(field 'if .result.unwatchedFiles == [] then "" else "yes" end')"
 output outcome "${outcome}"
-comment "${body}" "$([ "${outcome}" = changed ] && echo true || echo false)"
+start=true
+if [ "${outcome}" = unchanged ] && [ -z "${doubt}" ]; then start=false; fi
+comment "${body}" "${start}"
 printf '%s\n' "${body}" >>"${GITHUB_STEP_SUMMARY}"
 echo "Dependencies: ${outcome}."
 
@@ -144,4 +148,11 @@ case "${INPUT_FAIL_ON}" in
 esac
 if [ "${blocked}" -gt 0 ]; then
   fail "This pull request adds ${blocked} new $([ "${blocked}" = 1 ] && echo dependency || echo dependencies)."
+fi
+if [ -n "${doubt}" ]; then
+  message="This pull request changes files that can bring in dependencies and that zkao did not check. The comment and the job summary have the details."
+  if [ "${INPUT_FAIL_ON}" != none ] && [ "${on_unknown}" = fail ]; then
+    fail "${message}"
+  fi
+  echo "::warning::${message}"
 fi

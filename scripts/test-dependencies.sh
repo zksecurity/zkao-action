@@ -26,11 +26,11 @@ MOCK
 chmod +x "$test_dir/bin/npx" "$test_dir/bin/curl"
 echo '{"pull_request":{"number":7,"head":{"sha":"headsha","ref":"topic"},"base":{"sha":"basesha","ref":"main"}}}' >"$test_dir/event.json"
 
-check() { # outcome direct transitive vendored
-  jq -nc --arg outcome "$1" --argjson direct "$2" --argjson transitive "$3" --argjson vendored "$4" '
+check() { # outcome direct transitive vendored [unwatched]
+  jq -nc --argjson unwatched "${5-[]}" --arg outcome "$1" --argjson direct "$2" --argjson transitive "$3" --argjson vendored "$4" '
     {url: "https://zkao.example/d", result: {outcome: $outcome, comment: "text for \($outcome)",
      newDirect: $direct, newTransitive: $transitive, newVendored: $vendored,
-     dependencies: [{name: "a\noutcome=unchanged"}]}}'
+     unwatchedFiles: $unwatched, dependencies: [{name: "a\noutcome=unchanged"}]}}'
 }
 runs=0
 run() { # expected-exit fail-on on-unknown check comments
@@ -77,6 +77,16 @@ run 0 direct warn error
 run 1 none fail error
 run 1 direct "" '{"result":{}}'
 echo "PASS unknown answers"
+
+# Neither is one that skipped a file, or could not list them all.
+for skipped in '["Dockerfile"]' null; do
+  run 1 direct "" "$(check unchanged 0 0 0 "$skipped")"
+  grep -q -- '-X POST' "$TEST_RUN/writes.log"
+  run 0 direct warn "$(check unchanged 0 0 0 "$skipped")"
+  run 0 none "" "$(check changed 1 0 0 "$skipped")"
+  grep -q '^::warning::' "$TEST_RUN/stdout"
+done
+echo "PASS files zkao did not check"
 
 mine='[{"id":1,"user":{"type":"User"},"body":"<!-- zkao-dependencies --> fake"},{"id":2,"user":{"type":"Bot"},"body":"<!-- zkao-dependencies -->\nold"}]'
 run 0 none "" "$(check unchanged 0 0 0)" "$mine"
