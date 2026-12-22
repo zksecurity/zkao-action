@@ -1,0 +1,85 @@
+name: "zkao Dependency Check"
+description: "Report the dependencies a pull request adds, and optionally fail the job when it adds any."
+author: "zkSecurity"
+branding:
+  icon: git-merge
+  color: blue
+
+inputs:
+  token:
+    description: "A zkao project API token with the read scope. Store it as a secret."
+    required: true
+  project:
+    description: "The zkao project id the repository belongs to."
+    required: true
+  fail-on:
+    description: "What fails the job. none: nothing (default). direct: a dependency one of your packages newly declares, or newly vendored code. any: those, or any new transitive package."
+    required: false
+    default: "none"
+  on-unknown:
+    description: "What to do when zkao cannot tell what changed: warn or fail. Defaults to fail when fail-on blocks something, so breaking the dependency files is not a way around the check, and to warn otherwise."
+    required: false
+    default: ""
+  comment:
+    description: "Keep one comment on the pull request up to date with the result. Needs pull-requests: write."
+    required: false
+    default: "true"
+  repository:
+    description: "The zkao repository id. Defaults to the zkao repository whose owner/name matches this GitHub repository."
+    required: false
+    default: ""
+  timeout:
+    description: "Seconds to wait for the answer."
+    required: false
+    default: "600"
+  github-token:
+    description: "Token used to comment on the pull request. The workflow's own GITHUB_TOKEN is enough."
+    required: false
+    default: ${{ github.token }}
+  base-url:
+    description: "The zkao instance to talk to."
+    required: false
+    default: "https://zkao.io"
+  cli-version:
+    description: "Version of the @zksecurity/zkao-cli package the action runs."
+    required: false
+    default: "next"
+
+outputs:
+  outcome:
+    description: "changed, unchanged, or unknown."
+    value: ${{ steps.check.outputs.outcome }}
+  new-direct:
+    description: "How many dependencies the repository's packages newly declare."
+    value: ${{ steps.check.outputs.new-direct }}
+  new-transitive:
+    description: "How many other packages are new to the repository."
+    value: ${{ steps.check.outputs.new-transitive }}
+  new-vendored:
+    description: "How many places have newly vendored code."
+    value: ${{ steps.check.outputs.new-vendored }}
+  dependencies:
+    description: "The new direct dependencies as a JSON array. The names come from the pull request, so pass this through an environment variable, never straight into a script."
+    value: ${{ steps.check.outputs.dependencies }}
+  url:
+    description: "Where to browse the change's dependencies on zkao."
+    value: ${{ steps.check.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        ZKAO_API_TOKEN: ${{ inputs.token }}
+        ZKAO_PROJECT_ID: ${{ inputs.project }}
+        ZKAO_URL: ${{ inputs.base-url }}
+        ZKAO_NO_UPDATE_CHECK: "1"
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ON_UNKNOWN: ${{ inputs.on-unknown }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_CLI_VERSION: ${{ inputs.cli-version }}
+      run: "${GITHUB_ACTION_PATH}/../scripts/dependencies.sh"

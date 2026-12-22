@@ -117,6 +117,55 @@ installation token in an earlier step and pass it as `github-token`.
 A push carries no pull request. When the pushed branch has one open, the action
 finds it and comments there anyway.
 
+## Check new dependencies
+
+`zksecurity/zkao-action/dependencies` reports the dependencies a pull request
+adds: how many packages each one pulls in, how many of those are new to the
+repository, and a link to browse them. It costs no credits. zkao turns this on
+per repository, so ask us first.
+
+```yaml
+name: dependencies
+on:
+  pull_request_target:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: zksecurity/zkao-action/dependencies@v1
+        with:
+          token: ${{ secrets.ZKAO_API_TOKEN }}
+          project: ${{ vars.ZKAO_PROJECT_ID }}
+          fail-on: direct
+```
+
+`pull_request_target` runs the workflow from the base repository, so a pull
+request cannot edit the check it has to pass, and pull requests from forks are
+checked too. It is safe here because the action never checks out the pull
+request. Don't add a checkout of the pull request to this job.
+
+| `fail-on` | What fails the job |
+| --- | --- |
+| `none` (default) | Nothing. The action only reports. |
+| `direct` | A dependency one of your packages newly declares, or newly vendored code. |
+| `any` | Those, or any new transitive package. |
+
+Updating a dependency you already have is not a new dependency.
+
+Sometimes zkao cannot tell what changed, for example when a lockfile is broken.
+With `fail-on` set to `direct` or `any` that fails the job, so breaking a file
+is not a way around the check. Set `on-unknown: warn` to let it pass.
+
+zkao does not decide who may approve a dependency. Use the outputs
+(`outcome`, `new-direct`, `new-transitive`, `new-vendored`, `dependencies`,
+`url`) to build the review your project needs. The names in `dependencies` come
+from the pull request: pass them through an environment variable, never straight
+into a script.
+
 ## Run a scan from a comment
 
 zkao can answer `/zkao` commands on a pull request itself, through the zkao
