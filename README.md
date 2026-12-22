@@ -121,8 +121,9 @@ finds it and comments there anyway.
 
 `zksecurity/zkao-action/dependencies` reports the dependencies a pull request
 adds: how many packages each one pulls in, how many of those are new to the
-repository, and a link to browse them. It costs no credits. zkao turns this on
-per repository, so ask us first.
+repository, and a link to browse them. It costs no credits. zkao needs a
+dependency map of the repository first. Until it has one, the check says it is
+not ready.
 
 ```yaml
 name: dependencies
